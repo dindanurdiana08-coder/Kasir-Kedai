@@ -1,5 +1,5 @@
 // ===== PENGATURAN =====
-const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyy2yNom243Xy96BBkH5oQgTf67cq_ysoZd80-KathyXBExx1nPibawvdjHqlKhMF6Qjg/exec'; // <-- tempel link /exec kamu di antara tanda kutip ini
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyy2yNom243Xy96BBkH5oQgTf67cq_ysoZd80-KathyXBExx1nPibawvdjHqlKhMF6Qjg/exec';
 const PIN_KASIR = '1234';
 
 let orders = [];
@@ -46,7 +46,12 @@ async function ambilPesanan() {
       showToast('Pesanan baru masuk!');
     }
     knownIds = ids;
-    orders = json.orders;
+    orders = json.orders.map(o => {
+      if (o.status === 'Diproses') o.status = 'Sedang Disiapkan';
+      if (o.status === 'Selesai') o.status = 'Siap Diambil';
+      if (o.status === 'Dibayar') { o.status = 'Siap Diambil'; o.bayar = o.bayar || 'Cash/QRIS'; }
+      return o;
+    });
     renderOrders();
   } catch {}
 }
@@ -56,30 +61,41 @@ function renderSummary() {
   document.getElementById('sumBaru').textContent =
     orders.filter(o => o.status === 'Baru').length;
   document.getElementById('sumOmzet').textContent = rp(orders
-    .filter(o => o.status === 'Dibayar')
+    .filter(o => o.bayar)
     .reduce((sum, o) => sum + totalOrder(o), 0));
 }
 
-function badgeHTML(status) {
-  const map = {Baru: 'badge-baru', Diproses: 'badge-diproses',
-    Selesai: 'badge-selesai', Dibayar: 'badge-dibayar'};
-  return `<span class="badge ${map[status] || ''}">${esc(status)}</span>`;
+function badgeHTML(order) {
+  if (order.bayar) return `<span class="badge badge-dibayar">Dibayar</span>`;
+  const map = {'Baru': ['badge-baru', 'Baru'],
+    'Sedang Disiapkan': ['badge-diproses', 'Diproses'],
+    'Siap Diambil': ['badge-selesai', 'Selesai']};
+  const [cls, label] = map[order.status] || ['', order.status];
+  return `<span class="badge ${cls}">${esc(label)}</span>`;
 }
 
 function actionHTML(order) {
+  if (order.bayar) return `<span class="lunas-tag">✓ Lunas (${esc(order.bayar)})</span>`;
   if (order.status === 'Baru')
-    return `<button type="button" class="btn-action terima" data-id="${esc(order.id)}" data-next="Diproses">Terima</button>`;
-  if (order.status === 'Diproses')
-    return `<button type="button" class="btn-action selesai" data-id="${esc(order.id)}" data-next="Selesai">Selesai</button>`;
-  if (order.status === 'Selesai')
-    return `<button type="button" class="btn-action dibayar" data-id="${esc(order.id)}" data-next="Dibayar">Dibayar</button>`;
+    return `<button type="button" class="btn-action terima" data-id="${esc(order.id)}" data-next="Sedang Disiapkan">Terima</button>`;
+  if (order.status === 'Sedang Disiapkan')
+    return `<button type="button" class="btn-action selesai" data-id="${esc(order.id)}" data-next="Siap Diambil">Selesai</button>`;
+  if (order.status === 'Siap Diambil')
+    return `<button type="button" class="btn-action dibayar" data-id="${esc(order.id)}" data-next="Siap Diambil" data-bayar="1">Dibayar</button>`;
   return `<span class="lunas-tag">✓ Lunas</span>`;
+}
+
+function cocokFilter(o) {
+  if (activeFilter === 'Semua') return true;
+  if (activeFilter === 'Diproses') return o.status === 'Sedang Disiapkan' && !o.bayar;
+  if (activeFilter === 'Selesai') return o.status === 'Siap Diambil' && !o.bayar;
+  if (activeFilter === 'Dibayar') return !!o.bayar;
+  return o.status === activeFilter;
 }
 
 function renderOrders() {
   renderSummary();
-  const filtered = activeFilter === 'Semua'
-    ? orders : orders.filter(o => o.status === activeFilter);
+  const filtered = orders.filter(cocokFilter);
   const container = document.getElementById('ordersList');
   if (!filtered.length) {
     container.innerHTML = `<div class="empty">Belum ada pesanan masuk</div>`;
@@ -101,9 +117,9 @@ function renderOrders() {
             <div class="meja">Meja ${esc(o.meja)}</div>
             <div class="tamu-meta">${esc(o.nama)}<span class="jam">· ${esc(o.jam)}</span></div>
           </div>
-          ${badgeHTML(o.status)}
+          ${badgeHTML(o)}
         </div>
-        ${isBaru ? `<div class="alert-strip">PERLU DITANGGAPI — Pesanan baru belum diterima</div>` : ''}
+        ${isBaru ? `<div class="alert-strip">PERLU DITANGGAPI - Pesanan baru belum diterima</div>` : ''}
         <div class="items">${itemsHTML}</div>
         <div class="card-bottom">
           <div>
@@ -154,14 +170,20 @@ document.getElementById('ordersList').addEventListener('click', async e => {
   if (!btn) return;
   const target = orders.find(o => o.id === btn.dataset.id);
   if (!target) return;
+  if (btn.dataset.bayar) {
+    const cara = prompt('Bayar pakai apa? Ketik QRIS atau Cash');
+    if (!cara) return;
+    target.bayar = /qris/i.test(cara) ? 'QRIS' : 'Cash';
+  }
   target.status = btn.dataset.next;
   renderOrders();
-  showToast(`Meja ${target.meja} → ${target.status}`);
+  showToast(target.bayar ? `Meja ${target.meja} lunas (${target.bayar})` : `Meja ${target.meja} -> ${target.status}`);
   try {
     await fetch(SHEET_URL, {
       method: 'POST', mode: 'no-cors',
       headers: {'Content-Type': 'text/plain;charset=utf-8'},
-      body: JSON.stringify({action: 'updateStatus', id: target.id, status: target.status})
+      body: JSON.stringify({action: 'updateStatus', id: target.id, status: target.status,
+        bayar: target.bayar || '', items: target.items, total: totalOrder(target)})
     });
     setTimeout(ambilPesanan, 800);
   } catch {}
