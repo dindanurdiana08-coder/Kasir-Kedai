@@ -1,0 +1,31 @@
+:root{--o:#d95305;--os:#ffe3cc;--bg:#fdf8f2;--t:#4a1c0a;--m:#7d665b;--g:#f0e2d6;--ok:#15803d}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font:15px/1.4 'Plus Jakarta Sans',system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}
+[hidden]{display:none!important}
+.app,.pin{max-width:480px;margin:auto;padding:16px 16px 100px}
+.pin{padding-top:20vh;text-align:center}.pin input{width:100%;text-align:center;font-size:28px;margin:16px 0}
+input{border:1px solid var(--g);border-radius:12px;padding:11px;background:#fff;min-width:0}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}header div{flex:1}header h1{font-size:21px}header img{width:58px;height:58px;border-radius:50%}
+.bulat{border:0;background:#fff;border-radius:99px;min-width:42px;height:42px;padding:0 10px;box-shadow:0 3px 10px #0001;color:var(--o);font-weight:700}
+h2{font-size:22px}h3{font-size:18px;margin:20px 0 10px}.sub{color:var(--m);margin-bottom:12px}
+.jam{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:20px 16px;border-radius:18px;background:linear-gradient(110deg,#ffdcb8,#ffbd7a);font-weight:700}.jam strong{font-size:22px;text-align:right}
+.kartu{background:#fff;border:1px solid var(--g);border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 4px 12px #0000000a}
+.pesanan{border-left:4px solid var(--o)}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
+.meja,.tag{display:inline-block;border-radius:8px;padding:3px 9px;font-weight:700;font-size:13px}
+.meja{background:#b84a08;color:#fff;margin-right:8px}.tag{background:var(--os)}.tag.ok{background:#e3f5e8;color:var(--ok)}
+.total{border-top:1px dashed var(--g);padding-top:8px;font-size:18px;font-weight:800}
+.tombol{display:flex;gap:8px;margin-top:8px}
+.tombol button,.lebar{flex:1;border:1px solid var(--g);background:#fff;border-radius:10px;padding:10px 6px;font-weight:700}
+.tombol button.aktif,.tombol button.lunas,.lebar{background:var(--o);border-color:var(--o);color:#fff}
+.lebar{width:100%;padding:14px;margin-top:8px}
+.uang{width:100%;margin-top:8px}.kurang{color:#c81e1e;font-weight:700}
+.hero{background:linear-gradient(120deg,#ee6b04,#8c3207);color:#fff;border-radius:18px;padding:20px;margin-bottom:12px}.hero strong{display:block;font-size:36px}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dua strong{display:block;font-size:19px}
+progress{width:70%;height:7px;accent-color:var(--o)}.cash progress{accent-color:#22a352}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}td,th{padding:6px 2px;border-bottom:1px solid var(--g);text-align:right}td:first-child,th:first-child{text-align:left}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 14px #0001}
+nav button{flex:1;border:0;background:none;border-radius:14px;padding:6px;color:var(--m);font-weight:700}nav button.aktif{background:var(--os);color:var(--o)}
+nav svg{display:block;margin:auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2}
+.toast{position:fixed;bottom:90px;left:16px;right:16px;margin:auto;max-width:440px;background:var(--t);color:#fff;padding:12px;border-radius:12px;text-align:center}
